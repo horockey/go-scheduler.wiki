@@ -1,0 +1,541 @@
+
+<!DOCTYPE html>
+<html>
+	<head>
+		<meta http-equiv="Content-Type" content="text/html; charset=utf-8">
+		<title>go-scheduler: Go Coverage Report</title>
+		<style>
+			body {
+				background: black;
+				color: rgb(80, 80, 80);
+			}
+			body, pre, #legend span {
+				font-family: Menlo, monospace;
+				font-weight: bold;
+			}
+			#topbar {
+				background: black;
+				position: fixed;
+				top: 0; left: 0; right: 0;
+				height: 42px;
+				border-bottom: 1px solid rgb(80, 80, 80);
+			}
+			#content {
+				margin-top: 50px;
+			}
+			#nav, #legend {
+				float: left;
+				margin-left: 10px;
+			}
+			#legend {
+				margin-top: 12px;
+			}
+			#nav {
+				margin-top: 10px;
+			}
+			#legend span {
+				margin: 0 5px;
+			}
+			.cov0 { color: rgb(192, 0, 0) }
+.cov1 { color: rgb(128, 128, 128) }
+.cov2 { color: rgb(116, 140, 131) }
+.cov3 { color: rgb(104, 152, 134) }
+.cov4 { color: rgb(92, 164, 137) }
+.cov5 { color: rgb(80, 176, 140) }
+.cov6 { color: rgb(68, 188, 143) }
+.cov7 { color: rgb(56, 200, 146) }
+.cov8 { color: rgb(44, 212, 149) }
+.cov9 { color: rgb(32, 224, 152) }
+.cov10 { color: rgb(20, 236, 155) }
+
+		</style>
+	</head>
+	<body>
+		<div id="topbar">
+			<div id="nav">
+				<select id="files">
+				
+				<option value="file0">github.com/horockey/go-scheduler/event_headers.go (50.0%)</option>
+				
+				<option value="file1">github.com/horockey/go-scheduler/internal/model/event.go (100.0%)</option>
+				
+				<option value="file2">github.com/horockey/go-scheduler/pkg/options/option.go (66.7%)</option>
+				
+				<option value="file3">github.com/horockey/go-scheduler/schedule_opts.go (89.5%)</option>
+				
+				<option value="file4">github.com/horockey/go-scheduler/sheduler.go (83.2%)</option>
+				
+				<option value="file5">github.com/horockey/go-scheduler/sheduler_opts.go (36.4%)</option>
+				
+				</select>
+			</div>
+			<div id="legend">
+				<span>not tracked</span>
+			
+				<span class="cov0">not covered</span>
+				<span class="cov8">covered</span>
+			
+			</div>
+		</div>
+		<div id="content">
+		
+		<pre class="file" id="file0" style="display: none">package scheduler
+
+import "github.com/horockey/go-scheduler/internal/model"
+
+// Get standart header for event ID.
+func EventHeaderID() string <span class="cov8" title="1">{
+        return model.HeaderID
+}</span>
+
+// Get standart header for event creation time.
+func EventHeaderCreatedAt() string <span class="cov0" title="0">{
+        return model.HeaderCreatedAt
+}</span>
+</pre>
+		
+		<pre class="file" id="file1" style="display: none">package model
+
+import (
+        "strings"
+        "time"
+
+        "github.com/google/uuid"
+)
+
+type Event[T any] struct {
+        Payload T
+        tags    map[string]struct{}
+        headers map[string]string
+}
+
+const (
+        HeaderID        string = "ID"
+        HeaderCreatedAt string = "CREATED_AT"
+)
+
+func NewEvent[T any](payload T) *Event[T] <span class="cov8" title="1">{
+        return &amp;Event[T]{
+                Payload: payload,
+                tags:    map[string]struct{}{},
+                headers: map[string]string{
+                        HeaderID:        uuid.NewString(),
+                        HeaderCreatedAt: time.Now().Format(time.RFC3339),
+                },
+        }
+}</span>
+
+// Add a tag to event.
+// Tag will be canonicalized before adding.
+func (e *Event[T]) Tag(t string) <span class="cov8" title="1">{
+        e.tags[strings.ToUpper(t)] = struct{}{}
+}</span>
+
+// Get all event's tags
+func (e *Event[T]) Tags() []string <span class="cov8" title="1">{
+        res := make([]string, 0, len(e.tags))
+        for tag := range e.tags </span><span class="cov8" title="1">{
+                res = append(res, tag)
+        }</span>
+        <span class="cov8" title="1">return res</span>
+}
+
+// Add header to event.
+// Header's key will be canonicalized before adding.
+func (e *Event[T]) Header(key, value string) <span class="cov8" title="1">{
+        e.headers[strings.ToUpper(key)] = value
+}</span>
+
+// Get all event's headers.
+func (e *Event[T]) Headers() map[string]string <span class="cov8" title="1">{
+        res := map[string]string{}
+        for k, v := range e.headers </span><span class="cov8" title="1">{
+                res[k] = v
+        }</span>
+        <span class="cov8" title="1">return res</span>
+}
+</pre>
+		
+		<pre class="file" id="file2" style="display: none">package options
+
+import "fmt"
+
+type Option[T any] func(target *T) error
+
+func ApplyOpts[T any](target *T, opts ...Option[T]) error <span class="cov8" title="1">{
+        for idx, opt := range opts </span><span class="cov8" title="1">{
+                if opt == nil </span><span class="cov0" title="0">{
+                        return fmt.Errorf("got nil opt at position %d", idx)
+                }</span>
+                <span class="cov8" title="1">if err := opt(target); err != nil </span><span class="cov0" title="0">{
+                        return fmt.Errorf("applying opt at position %d: %w", idx, err)
+                }</span>
+        }
+        <span class="cov8" title="1">return nil</span>
+}
+</pre>
+		
+		<pre class="file" id="file3" style="display: none">package scheduler
+
+import (
+        "fmt"
+        "time"
+
+        "github.com/horockey/go-scheduler/internal/model"
+        "github.com/horockey/go-scheduler/pkg/options"
+)
+
+// Add a tag to event.
+// Tag will be canonicalized before adding.
+func Tag[T any](t string) options.Option[model.Node[T]] <span class="cov8" title="1">{
+        return func(target *model.Node[T]) error </span><span class="cov8" title="1">{
+                target.Event.Tag(t)
+                return nil
+        }</span>
+}
+
+// Add header to event.
+// Header's key will be canonicalized before adding.
+func Header[T any](k, v string) options.Option[model.Node[T]] <span class="cov8" title="1">{
+        return func(target *model.Node[T]) error </span><span class="cov8" title="1">{
+                target.Event.Header(k, v)
+                return nil
+        }</span>
+}
+
+// Emit event after given duration.
+// Duration must be positive.
+func After[T any](dur time.Duration) options.Option[model.Node[T]] <span class="cov8" title="1">{
+        return func(target *model.Node[T]) error </span><span class="cov8" title="1">{
+                if dur &lt;= 0 </span><span class="cov0" title="0">{
+                        return fmt.Errorf("duration must be positive: %d", dur)
+                }</span>
+                <span class="cov8" title="1">target.At = time.Now().Add(dur)
+                return nil</span>
+        }
+}
+
+// Emit event at given time.
+func At[T any](t time.Time) options.Option[model.Node[T]] <span class="cov8" title="1">{
+        return func(target *model.Node[T]) error </span><span class="cov8" title="1">{
+                target.At = t
+                return nil
+        }</span>
+}
+
+// Continue eminitg event every given duration.
+func Every[T any](dur time.Duration) options.Option[model.Node[T]] <span class="cov8" title="1">{
+        return func(target *model.Node[T]) error </span><span class="cov8" title="1">{
+                if dur &lt;= 0 </span><span class="cov0" title="0">{
+                        return fmt.Errorf("duration must be positive: %d", dur)
+                }</span>
+                <span class="cov8" title="1">target.Every = dur
+                return nil</span>
+        }
+}
+</pre>
+		
+		<pre class="file" id="file4" style="display: none">package scheduler
+
+import (
+        "context"
+        "fmt"
+        "sort"
+        "sync"
+        "time"
+
+        "github.com/google/uuid"
+        "github.com/horockey/go-scheduler/internal/model"
+        "github.com/horockey/go-scheduler/pkg/options"
+        "golang.org/x/exp/slices"
+)
+
+var (
+        ErrNotRunning          = fmt.Errorf("scheduller is not running")
+        ErrEventNotFound       = fmt.Errorf("event for given filter not found")
+        ErrUnexpectedEmptyList = fmt.Errorf("unexpected empty shedule event list")
+        ErrEventWithNoIDHeader = fmt.Errorf("got event with no ID header. It will be generated")
+)
+
+type Scheduler[T any] struct {
+        mu sync.RWMutex
+
+        isRunning bool
+
+        nodes       []*model.Node[T]
+        headChanged chan struct{}
+        emitEvent   chan *model.Event[T]
+        timeCh      &lt;-chan time.Time
+
+        errorCB func(error)
+}
+
+// Create new scheduler with given opts.
+func NewScheduler[T any](opts ...options.Option[Scheduler[T]]) (*Scheduler[T], error) <span class="cov8" title="1">{
+        s := &amp;Scheduler[T]{
+                nodes:       []*model.Node[T]{},
+                headChanged: make(chan struct{}, 100),
+                emitEvent:   make(chan *model.Event[T], 100),
+                timeCh:      make(&lt;-chan time.Time),
+                errorCB:     func(err error) </span>{<span class="cov0" title="0">}</span>,
+        }
+        <span class="cov8" title="1">if err := options.ApplyOpts(s, opts...); err != nil </span><span class="cov0" title="0">{
+                return nil, fmt.Errorf("applying opts: %w", err)
+        }</span>
+        <span class="cov8" title="1">return s, nil</span>
+}
+
+// Start scheduler.
+// To stop it, given context should be canceled.
+func (s *Scheduler[T]) Start(ctx context.Context) error <span class="cov8" title="1">{
+        updTimeChan := func() </span><span class="cov8" title="1">{
+                s.mu.Lock()
+                defer s.mu.Unlock()
+                if len(s.nodes) == 0 </span><span class="cov8" title="1">{
+                        s.timeCh = make(&lt;-chan time.Time)
+                        return
+                }</span>
+                <span class="cov8" title="1">dur := time.Until(s.nodes[0].At)
+                if dur &lt; 0 </span><span class="cov0" title="0">{
+                        dur = 0
+                }</span>
+                <span class="cov8" title="1">s.timeCh = time.After(dur)</span>
+        }
+
+        <span class="cov8" title="1">emitEvent := func() </span><span class="cov8" title="1">{
+                s.mu.Lock()
+                defer s.mu.Unlock()
+                if len(s.nodes) == 0 </span><span class="cov0" title="0">{
+                        s.errorCB(ErrUnexpectedEmptyList)
+                        return
+                }</span>
+                <span class="cov8" title="1">n := s.nodes[0]
+                s.emitEvent &lt;- n.Event
+
+                s.removeNode(0)
+
+                if n.Every &gt; 0 </span><span class="cov8" title="1">{
+                        s.approveIdHeader(n)
+                        n.At = time.Now().Add(n.Every)
+                        s.addNode(n)
+                }</span>
+        }
+
+        <span class="cov8" title="1">s.setRunning(true)
+
+        for </span><span class="cov8" title="1">{
+                select </span>{
+                case &lt;-s.timeCh:<span class="cov8" title="1">
+                        emitEvent()</span>
+                case &lt;-s.headChanged:<span class="cov8" title="1">
+                        updTimeChan()</span>
+                case &lt;-ctx.Done():<span class="cov0" title="0">
+                        s.setRunning(false)
+                        close(s.headChanged)
+                        close(s.emitEvent)
+                        return fmt.Errorf("context err: %w", ctx.Err())</span>
+                }
+        }
+}
+
+// Schedule new event.
+// Scheduler must be started to call this method properly.
+func (s *Scheduler[T]) Schedule(payload T, opts ...options.Option[model.Node[T]]) (*model.Event[T], error) <span class="cov8" title="1">{
+        e := model.NewEvent[T](payload)
+        n := &amp;model.Node[T]{
+                Event: e,
+                At:    time.Now(),
+        }
+        if err := options.ApplyOpts(n, opts...); err != nil </span><span class="cov0" title="0">{
+                return nil, fmt.Errorf("applying opts: %w", err)
+        }</span>
+
+        <span class="cov8" title="1">s.mu.Lock()
+        defer s.mu.Unlock()
+        if !s.isRunning </span><span class="cov0" title="0">{
+                return nil, ErrNotRunning
+        }</span>
+
+        <span class="cov8" title="1">s.addNode(n)
+
+        return e, nil</span>
+}
+
+// Unschedule scheduled event by id.
+// Scheduler must be started to call this method properly.
+func (s *Scheduler[T]) Unschedule(id string) error <span class="cov8" title="1">{
+        s.mu.Lock()
+        defer s.mu.Unlock()
+        for idx, node := range s.nodes </span><span class="cov8" title="1">{
+                eventId := s.approveIdHeader(node)
+                if eventId != id </span><span class="cov0" title="0">{
+                        continue</span>
+                }
+
+                <span class="cov8" title="1">s.removeNode(idx)
+                return nil</span>
+        }
+        <span class="cov0" title="0">return ErrEventNotFound</span>
+}
+
+// Unschedule all scheduled events with given tag.
+// Scheduler must be started to call this method properly.
+func (s *Scheduler[T]) UnscheduleByTag(tag string) error <span class="cov8" title="1">{
+        s.mu.Lock()
+        defer s.mu.Unlock()
+
+        idxToRemove := []int{}
+        for idx, node := range s.nodes </span><span class="cov8" title="1">{
+                if !slices.Contains(node.Event.Tags(), tag) </span><span class="cov8" title="1">{
+                        continue</span>
+                }
+                <span class="cov8" title="1">idxToRemove = append(idxToRemove, idx)</span>
+        }
+
+        <span class="cov8" title="1">if len(idxToRemove) == 0 </span><span class="cov0" title="0">{
+                return ErrEventNotFound
+        }</span>
+
+        <span class="cov8" title="1">for removed, idx := range idxToRemove </span><span class="cov8" title="1">{
+                s.removeNode(idx - removed)
+        }</span>
+        <span class="cov8" title="1">return nil</span>
+}
+
+// Unschedule all scheduled events with given header key-value pair.
+// Scheduler must be started to call this method properly.
+func (s *Scheduler[T]) UnscheduleByHeader(key, value string) error <span class="cov8" title="1">{
+        s.mu.Lock()
+        defer s.mu.Unlock()
+
+        idxToRemove := []int{}
+        for idx, node := range s.nodes </span><span class="cov8" title="1">{
+                if val, ok := node.Event.Headers()[key]; !ok || val != value </span><span class="cov8" title="1">{
+                        continue</span>
+                }
+                <span class="cov8" title="1">idxToRemove = append(idxToRemove, idx)</span>
+        }
+
+        <span class="cov8" title="1">if len(idxToRemove) == 0 </span><span class="cov0" title="0">{
+                return ErrEventNotFound
+        }</span>
+
+        <span class="cov8" title="1">for removed, idx := range idxToRemove </span><span class="cov8" title="1">{
+                s.removeNode(idx - removed)
+        }</span>
+        <span class="cov8" title="1">return nil</span>
+}
+
+// Get channel, that emits scheduled events.
+func (s *Scheduler[T]) EmitChan() &lt;-chan *model.Event[T] <span class="cov8" title="1">{
+        return s.emitEvent
+}</span>
+
+func (s *Scheduler[T]) addNode(node *model.Node[T]) <span class="cov8" title="1">{
+        s.nodes = append(s.nodes, node)
+        oldHead := s.nodes[0]
+        sort.Slice(s.nodes, func(i, j int) bool </span><span class="cov8" title="1">{
+                return s.nodes[i].At.Before(s.nodes[j].At)
+        }</span>)
+        <span class="cov8" title="1">newHead := s.nodes[0]
+        if oldHead != newHead || len(s.nodes) == 1 </span><span class="cov8" title="1">{
+                s.headChanged &lt;- struct{}{}
+        }</span>
+}
+
+func (s *Scheduler[T]) removeNode(idx int) <span class="cov8" title="1">{
+        switch len(s.nodes) </span>{
+        case 1:<span class="cov8" title="1">
+                s.nodes = []*model.Node[T]{}</span>
+        default:<span class="cov8" title="1">
+                s.nodes = append(s.nodes[:idx], s.nodes[idx+1:]...)</span>
+        }
+
+        <span class="cov8" title="1">if idx == 0 </span><span class="cov8" title="1">{
+                s.headChanged &lt;- struct{}{}
+        }</span>
+}
+
+func (s *Scheduler[T]) approveIdHeader(node *model.Node[T]) string <span class="cov8" title="1">{
+        id, ok := node.Event.Headers()[model.HeaderID]
+        if !ok </span><span class="cov0" title="0">{
+                s.errorCB(ErrEventWithNoIDHeader)
+                id = uuid.NewString()
+                node.Event.Header(model.HeaderID, id)
+        }</span>
+        <span class="cov8" title="1">return id</span>
+}
+
+func (s *Scheduler[T]) setRunning(v bool) <span class="cov8" title="1">{
+        s.mu.Lock()
+        defer s.mu.Unlock()
+        s.isRunning = v
+}</span>
+</pre>
+		
+		<pre class="file" id="file5" style="display: none">package scheduler
+
+import (
+        "fmt"
+
+        "github.com/horockey/go-scheduler/internal/model"
+        "github.com/horockey/go-scheduler/pkg/options"
+)
+
+// Set custom out chan.
+// Strongly recommended to be left default!
+// Change it only if you know what you are doing!
+func OutChan[T any](ch chan *model.Event[T]) options.Option[Scheduler[T]] <span class="cov0" title="0">{
+        return func(target *Scheduler[T]) error </span><span class="cov0" title="0">{
+                if ch == nil </span><span class="cov0" title="0">{
+                        return fmt.Errorf("got nil channel")
+                }</span>
+                <span class="cov0" title="0">close(target.emitEvent)
+                target.emitEvent = ch
+                return nil</span>
+        }
+}
+
+// Add custom error handler.
+// By default it does noothing.
+func ErrorCB[T any](cb func(error)) options.Option[Scheduler[T]] <span class="cov8" title="1">{
+        return func(target *Scheduler[T]) error </span><span class="cov8" title="1">{
+                if cb == nil </span><span class="cov0" title="0">{
+                        return fmt.Errorf("got nil callback")
+                }</span>
+                <span class="cov8" title="1">target.errorCB = cb
+                return nil</span>
+        }
+}
+</pre>
+		
+		</div>
+	</body>
+	<script>
+	(function() {
+		var files = document.getElementById('files');
+		var visible;
+		files.addEventListener('change', onChange, false);
+		function select(part) {
+			if (visible)
+				visible.style.display = 'none';
+			visible = document.getElementById(part);
+			if (!visible)
+				return;
+			files.value = part;
+			visible.style.display = 'block';
+			location.hash = part;
+		}
+		function onChange() {
+			select(files.value);
+			window.scrollTo(0, 0);
+		}
+		if (location.hash != "") {
+			select(location.hash.substr(1));
+		}
+		if (!visible) {
+			select("file0");
+		}
+	})();
+	</script>
+</html>
