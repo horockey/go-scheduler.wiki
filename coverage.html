@@ -59,13 +59,11 @@
 				
 				<option value="file1">github.com/horockey/go-scheduler/internal/model/event.go (100.0%)</option>
 				
-				<option value="file2">github.com/horockey/go-scheduler/pkg/options/option.go (66.7%)</option>
+				<option value="file2">github.com/horockey/go-scheduler/schedule_opts.go (89.5%)</option>
 				
-				<option value="file3">github.com/horockey/go-scheduler/schedule_opts.go (89.5%)</option>
+				<option value="file3">github.com/horockey/go-scheduler/sheduler.go (83.2%)</option>
 				
-				<option value="file4">github.com/horockey/go-scheduler/sheduler.go (83.2%)</option>
-				
-				<option value="file5">github.com/horockey/go-scheduler/sheduler_opts.go (36.4%)</option>
+				<option value="file4">github.com/horockey/go-scheduler/sheduler_opts.go (36.4%)</option>
 				
 				</select>
 			</div>
@@ -156,33 +154,14 @@ func (e *Event[T]) Headers() map[string]string <span class="cov8" title="1">{
 }
 </pre>
 		
-		<pre class="file" id="file2" style="display: none">package options
-
-import "fmt"
-
-type Option[T any] func(target *T) error
-
-func ApplyOpts[T any](target *T, opts ...Option[T]) error <span class="cov8" title="1">{
-        for idx, opt := range opts </span><span class="cov8" title="1">{
-                if opt == nil </span><span class="cov0" title="0">{
-                        return fmt.Errorf("got nil opt at position %d", idx)
-                }</span>
-                <span class="cov8" title="1">if err := opt(target); err != nil </span><span class="cov0" title="0">{
-                        return fmt.Errorf("applying opt at position %d: %w", idx, err)
-                }</span>
-        }
-        <span class="cov8" title="1">return nil</span>
-}
-</pre>
-		
-		<pre class="file" id="file3" style="display: none">package scheduler
+		<pre class="file" id="file2" style="display: none">package scheduler
 
 import (
         "fmt"
         "time"
 
         "github.com/horockey/go-scheduler/internal/model"
-        "github.com/horockey/go-scheduler/pkg/options"
+        "github.com/horockey/go-toolbox/options"
 )
 
 // Add a tag to event.
@@ -235,7 +214,7 @@ func Every[T any](dur time.Duration) options.Option[model.Node[T]] <span class="
 }
 </pre>
 		
-		<pre class="file" id="file4" style="display: none">package scheduler
+		<pre class="file" id="file3" style="display: none">package scheduler
 
 import (
         "context"
@@ -246,7 +225,7 @@ import (
 
         "github.com/google/uuid"
         "github.com/horockey/go-scheduler/internal/model"
-        "github.com/horockey/go-scheduler/pkg/options"
+        "github.com/horockey/go-toolbox/options"
         "golang.org/x/exp/slices"
 )
 
@@ -279,7 +258,7 @@ func NewScheduler[T any](opts ...options.Option[Scheduler[T]]) (*Scheduler[T], e
                 timeCh:      make(&lt;-chan time.Time),
                 errorCB:     func(err error) </span>{<span class="cov0" title="0">}</span>,
         }
-        <span class="cov8" title="1">if err := options.ApplyOpts(s, opts...); err != nil </span><span class="cov0" title="0">{
+        <span class="cov8" title="1">if err := options.ApplyOptions(s, opts...); err != nil </span><span class="cov0" title="0">{
                 return nil, fmt.Errorf("applying opts: %w", err)
         }</span>
         <span class="cov8" title="1">return s, nil</span>
@@ -346,7 +325,7 @@ func (s *Scheduler[T]) Schedule(payload T, opts ...options.Option[model.Node[T]]
                 Event: e,
                 At:    time.Now(),
         }
-        if err := options.ApplyOpts(n, opts...); err != nil </span><span class="cov0" title="0">{
+        if err := options.ApplyOptions(n, opts...); err != nil </span><span class="cov0" title="0">{
                 return nil, fmt.Errorf("applying opts: %w", err)
         }</span>
 
@@ -473,13 +452,13 @@ func (s *Scheduler[T]) setRunning(v bool) <span class="cov8" title="1">{
 }</span>
 </pre>
 		
-		<pre class="file" id="file5" style="display: none">package scheduler
+		<pre class="file" id="file4" style="display: none">package scheduler
 
 import (
         "fmt"
 
         "github.com/horockey/go-scheduler/internal/model"
-        "github.com/horockey/go-scheduler/pkg/options"
+        "github.com/horockey/go-toolbox/options"
 )
 
 // Set custom out chan.
