@@ -61,7 +61,7 @@
 				
 				<option value="file2">github.com/horockey/go-scheduler/schedule_opts.go (89.5%)</option>
 				
-				<option value="file3">github.com/horockey/go-scheduler/sheduler.go (83.2%)</option>
+				<option value="file3">github.com/horockey/go-scheduler/sheduler.go (83.5%)</option>
 				
 				<option value="file4">github.com/horockey/go-scheduler/sheduler_opts.go (36.4%)</option>
 				
@@ -220,6 +220,7 @@ import (
         "context"
         "fmt"
         "sort"
+        "strings"
         "sync"
         "time"
 
@@ -363,6 +364,8 @@ func (s *Scheduler[T]) UnscheduleByTag(tag string) error <span class="cov8" titl
         s.mu.Lock()
         defer s.mu.Unlock()
 
+        tag = strings.ToUpper(tag)
+
         idxToRemove := []int{}
         for idx, node := range s.nodes </span><span class="cov8" title="1">{
                 if !slices.Contains(node.Event.Tags(), tag) </span><span class="cov8" title="1">{
@@ -386,6 +389,8 @@ func (s *Scheduler[T]) UnscheduleByTag(tag string) error <span class="cov8" titl
 func (s *Scheduler[T]) UnscheduleByHeader(key, value string) error <span class="cov8" title="1">{
         s.mu.Lock()
         defer s.mu.Unlock()
+
+        key = strings.ToUpper(key)
 
         idxToRemove := []int{}
         for idx, node := range s.nodes </span><span class="cov8" title="1">{
